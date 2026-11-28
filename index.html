@@ -71,14 +71,40 @@
         role="tabpanel"
         aria-labelledby="tab-bridge"
       >
-        <div class="card placeholder-card">
-          <p class="eyebrow" id="bridge-track-label">CSE / IT · Sem 1</p>
-          <h2>Class 12 → B.Tech Subject Bridge</h2>
-          <p class="muted">
-            Ready for Feature 2: here you will see how your Class 12 chapters connect to
-            1st-year B.Tech subjects and check off refresher topics.
-          </p>
+        <div class="card bridge-summary">
+          <div class="bridge-summary-head">
+            <div>
+              <p class="eyebrow" id="bridge-track-label">CSE / IT · Sem 1</p>
+              <h2>Class 12 → B.Tech Subject Bridge</h2>
+              <p class="muted">
+                See which Class 12 chapters carry over, what is new in college, and check off quick refresher topics before classes start.
+              </p>
+            </div>
+            <button type="button" id="reset-bridge-btn" class="btn-subtle" hidden>
+              Reset Track
+            </button>
+          </div>
+
+          <div class="progress-block">
+            <div class="progress-meta">
+              <span id="bridge-progress-text">Bridge Progress: 0 / 12 topics ready</span>
+              <span id="bridge-progress-percent" class="progress-percent">0%</span>
+            </div>
+            <div
+              class="progress-track"
+              id="bridge-progress-bar"
+              role="progressbar"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              aria-valuenow="0"
+              aria-label="Subject bridge preparation progress"
+            >
+              <div class="progress-fill" id="bridge-progress-fill"></div>
+            </div>
+          </div>
         </div>
+
+        <div id="bridge-list" class="bridge-grid" aria-live="polite"></div>
       </section>
 
       <section
@@ -100,6 +126,7 @@
     </main>
   </div>
 
+  <script src="data.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

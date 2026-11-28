@@ -1,4 +1,5 @@
 const SHELL_STORAGE_KEY = "btechBridge.shell.v1";
+const BRIDGE_STORAGE_KEY = "btechBridge.bridgeProgress.v1";
 
 const BRANCH_LABELS = {
   cse: "CSE / IT",
@@ -32,15 +33,35 @@ function loadShellState() {
   }
 }
 
-function saveShellState(state) {
+function saveShellState(nextState) {
   try {
-    localStorage.setItem(SHELL_STORAGE_KEY, JSON.stringify(state));
+    localStorage.setItem(SHELL_STORAGE_KEY, JSON.stringify(nextState));
+  } catch {
+    // Ignore storage quota or private-mode errors so UI stays interactive.
+  }
+}
+
+function loadBridgeProgress() {
+  try {
+    const raw = localStorage.getItem(BRIDGE_STORAGE_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === "object" ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+function saveBridgeProgress(progressMap) {
+  try {
+    localStorage.setItem(BRIDGE_STORAGE_KEY, JSON.stringify(progressMap));
   } catch {
     // Ignore storage quota or private-mode errors so UI stays interactive.
   }
 }
 
 const state = loadShellState();
+let bridgeProgress = loadBridgeProgress();
 
 const branchSelect = document.getElementById("branch-select");
 const semesterSelect = document.getElementById("semester-select");
@@ -49,6 +70,154 @@ const bridgePanel = document.getElementById("panel-bridge");
 const timetablePanel = document.getElementById("panel-timetable");
 const bridgeTrackLabel = document.getElementById("bridge-track-label");
 const timetableTrackLabel = document.getElementById("timetable-track-label");
+const bridgeList = document.getElementById("bridge-list");
+const bridgeProgressText = document.getElementById("bridge-progress-text");
+const bridgeProgressPercent = document.getElementById("bridge-progress-percent");
+const bridgeProgressBar = document.getElementById("bridge-progress-bar");
+const bridgeProgressFill = document.getElementById("bridge-progress-fill");
+const resetBridgeBtn = document.getElementById("reset-bridge-btn");
+
+function getCurrentTrackKey() {
+  return `${state.branch}-${state.semester}`;
+}
+
+function createChipGroup(labelText, items, chipClass) {
+  const wrapper = document.createElement("div");
+
+  const label = document.createElement("p");
+  label.className = "bridge-group-label";
+  label.textContent = labelText;
+  wrapper.appendChild(label);
+
+  const chipRow = document.createElement("div");
+  chipRow.className = "topic-chips";
+
+  items.forEach((itemText) => {
+    const chip = document.createElement("span");
+    chip.className = `chip ${chipClass}`;
+    chip.textContent = itemText;
+    chipRow.appendChild(chip);
+  });
+
+  wrapper.appendChild(chipRow);
+  return wrapper;
+}
+
+function createSubjectCard(subject) {
+  const card = document.createElement("article");
+  card.className = "card subject-card";
+
+  const header = document.createElement("div");
+  header.className = "subject-header";
+
+  const titleWrap = document.createElement("div");
+  const codeBadge = document.createElement("span");
+  codeBadge.className = "subject-code";
+  codeBadge.textContent = subject.code;
+  titleWrap.appendChild(codeBadge);
+
+  const title = document.createElement("h3");
+  title.className = "subject-title";
+  title.textContent = subject.title;
+  titleWrap.appendChild(title);
+
+  const meta = document.createElement("span");
+  meta.className = "subject-meta";
+  meta.textContent = `${subject.credits} Credits · ${subject.ltp}`;
+
+  header.appendChild(titleWrap);
+  header.appendChild(meta);
+  card.appendChild(header);
+
+  card.appendChild(createChipGroup("From Class 12 (Carryover)", subject.fromClass12, "chip-hs"));
+  card.appendChild(createChipGroup("New in B.Tech", subject.newInBtech, "chip-btech"));
+
+  const tip = document.createElement("p");
+  tip.className = "fresher-tip";
+  const tipLabel = document.createElement("strong");
+  tipLabel.textContent = "Fresher tip: ";
+  tip.appendChild(tipLabel);
+  tip.appendChild(document.createTextNode(subject.tip));
+  card.appendChild(tip);
+
+  const checklistSection = document.createElement("div");
+  checklistSection.className = "checklist-section";
+
+  const checklistLabel = document.createElement("p");
+  checklistLabel.className = "bridge-group-label";
+  checklistLabel.textContent = "Quick Refresher Checklist";
+  checklistSection.appendChild(checklistLabel);
+
+  const list = document.createElement("ul");
+  list.className = "checklist";
+
+  subject.checklist.forEach((item) => {
+    const isChecked = Boolean(bridgeProgress[item.id]);
+    const li = document.createElement("li");
+    li.className = isChecked ? "checklist-item is-done" : "checklist-item";
+
+    const label = document.createElement("label");
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.checked = isChecked;
+    checkbox.dataset.checkId = item.id;
+
+    const text = document.createElement("span");
+    text.textContent = item.label;
+
+    label.appendChild(checkbox);
+    label.appendChild(text);
+    li.appendChild(label);
+    list.appendChild(li);
+  });
+
+  checklistSection.appendChild(list);
+  card.appendChild(checklistSection);
+
+  return card;
+}
+
+function updateBridgeProgressSummary(subjects) {
+  let totalCount = 0;
+  let completedCount = 0;
+
+  subjects.forEach((subject) => {
+    subject.checklist.forEach((item) => {
+      totalCount += 1;
+      if (bridgeProgress[item.id]) {
+        completedCount += 1;
+      }
+    });
+  });
+
+  const percent = totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 0;
+  bridgeProgressText.textContent = `Bridge Progress: ${completedCount} / ${totalCount} topics ready`;
+  bridgeProgressPercent.textContent = `${percent}%`;
+  bridgeProgressBar.setAttribute("aria-valuenow", String(percent));
+  bridgeProgressFill.style.width = `${percent}%`;
+  resetBridgeBtn.hidden = completedCount === 0;
+}
+
+function renderBridge() {
+  const trackKey = getCurrentTrackKey();
+  const data = window.BTECH_BRIDGE_DATA;
+  const subjects = data && data.subjectsByTrack ? data.subjectsByTrack[trackKey] || [] : [];
+
+  updateBridgeProgressSummary(subjects);
+
+  bridgeList.replaceChildren();
+  if (subjects.length === 0) {
+    const emptyCard = document.createElement("div");
+    emptyCard.className = "card";
+    emptyCard.textContent = "No subjects found for this track.";
+    bridgeList.appendChild(emptyCard);
+    return;
+  }
+
+  subjects.forEach((subject) => {
+    bridgeList.appendChild(createSubjectCard(subject));
+  });
+}
 
 function renderShell() {
   branchSelect.value = state.branch;
@@ -67,6 +236,8 @@ function renderShell() {
     btn.classList.toggle("is-active", isActive);
     btn.setAttribute("aria-selected", String(isActive));
   });
+
+  renderBridge();
 }
 
 branchSelect.addEventListener("change", (event) => {
@@ -87,6 +258,46 @@ tabButtons.forEach((btn) => {
     saveShellState(state);
     renderShell();
   });
+});
+
+bridgeList.addEventListener("change", (event) => {
+  const target = event.target;
+  if (!(target instanceof HTMLInputElement) || target.type !== "checkbox") return;
+
+  const checkId = target.dataset.checkId;
+  if (!checkId) return;
+
+  if (target.checked) {
+    bridgeProgress[checkId] = true;
+  } else {
+    delete bridgeProgress[checkId];
+  }
+  saveBridgeProgress(bridgeProgress);
+
+  const listItem = target.closest(".checklist-item");
+  if (listItem) {
+    listItem.classList.toggle("is-done", target.checked);
+  }
+
+  const trackKey = getCurrentTrackKey();
+  const data = window.BTECH_BRIDGE_DATA;
+  const subjects = data && data.subjectsByTrack ? data.subjectsByTrack[trackKey] || [] : [];
+  updateBridgeProgressSummary(subjects);
+});
+
+resetBridgeBtn.addEventListener("click", () => {
+  const trackKey = getCurrentTrackKey();
+  const data = window.BTECH_BRIDGE_DATA;
+  const subjects = data && data.subjectsByTrack ? data.subjectsByTrack[trackKey] || [] : [];
+
+  subjects.forEach((subject) => {
+    subject.checklist.forEach((item) => {
+      delete bridgeProgress[item.id];
+    });
+  });
+
+  saveBridgeProgress(bridgeProgress);
+  renderBridge();
 });
 
 renderShell();

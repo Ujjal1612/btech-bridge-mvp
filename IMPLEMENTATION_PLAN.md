@@ -16,13 +16,13 @@
 - [x] Create `index.html`, `styles.css`, and `app.js` with mobile-first layout.
 - [x] Add Branch (`CSE / IT`, `ECE / EEE`, `Mechanical / Civil`) and Semester (`Sem 1`, `Sem 2`) dropdowns.
 - [x] Add `Subject Bridge` and `Timetable` tab switching + persist selected track in `localStorage`.
-- [ ] **Verify & Commit:** Test tab switching and mobile viewport in browser → `git commit`.
+- [x] **Verify & Commit:** Test tab switching and mobile viewport in browser → `git commit`.
 
 ### Feature 2: HS (Class 12) → B.Tech Subject Bridge
-- [ ] Populate `data.js` with accurate 1st-year subjects mapped from Class 12 NCERT/HS topics (Math, Physics/Chemistry, Basic Electrical, Programming/Mechanics).
-- [ ] Render subject cards showing: Course Code & Credits/Type, "Carried from Class 12", "New in B.Tech", and a 1-line fresher tip.
-- [ ] Add interactive bridge refresher checkboxes with overall progress counter saved in `localStorage`.
-- [ ] **Verify & Commit:** Check off topics, reload page to confirm persistence → `git commit`.
+- [x] Populate `data.js` with accurate 1st-year subjects mapped from Class 12 NCERT/HS topics (Math, Physics/Chemistry, Basic Electrical, Programming/Mechanics).
+- [x] Render subject cards showing: Course Code & Credits/Type, "Carried from Class 12", "New in B.Tech", and a 1-line fresher tip.
+- [x] Add interactive bridge refresher checkboxes with overall progress counter saved in `localStorage`.
+- [x] **Verify & Commit:** Check off topics, reload page to confirm persistence → `git commit`.
 
 ### Feature 3: Today's Classes & Weekly L/T/P Timetable
 - [ ] Populate `data.js` with realistic starter weekly schedules including `L` (Lecture), `T` (Tutorial), and `P` (Lab/Practical) blocks + room numbers.
