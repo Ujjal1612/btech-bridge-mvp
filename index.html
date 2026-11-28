@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BTechBridge — Class 12 to B.Tech Companion</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand-row">
+        <div class="brand">
+          <span class="brand-badge" aria-hidden="true">12→B</span>
+          <div>
+            <h1>BTechBridge</h1>
+            <p class="subtitle">Class 12 to 1st-Year B.Tech Subjects &amp; Timetable</p>
+          </div>
+        </div>
+
+        <div class="track-controls" aria-label="Academic track selection">
+          <label class="select-field">
+            <span>Branch</span>
+            <select id="branch-select" name="branch">
+              <option value="cse">CSE / IT</option>
+              <option value="ece">ECE / EEE</option>
+              <option value="mech">Mechanical / Civil</option>
+            </select>
+          </label>
+
+          <label class="select-field">
+            <span>Semester</span>
+            <select id="semester-select" name="semester">
+              <option value="sem1">Sem 1</option>
+              <option value="sem2">Sem 2</option>
+            </select>
+          </label>
+        </div>
+      </div>
+
+      <nav class="tabs" role="tablist" aria-label="Main sections">
+        <button
+          type="button"
+          class="tab-btn is-active"
+          id="tab-bridge"
+          role="tab"
+          aria-selected="true"
+          aria-controls="panel-bridge"
+          data-tab="bridge"
+        >
+          Subject Bridge
+        </button>
+        <button
+          type="button"
+          class="tab-btn"
+          id="tab-timetable"
+          role="tab"
+          aria-selected="false"
+          aria-controls="panel-timetable"
+          data-tab="timetable"
+        >
+          Timetable
+        </button>
+      </nav>
+    </header>
+
+    <main class="main-content">
+      <section
+        id="panel-bridge"
+        class="tab-panel"
+        role="tabpanel"
+        aria-labelledby="tab-bridge"
+      >
+        <div class="card placeholder-card">
+          <p class="eyebrow" id="bridge-track-label">CSE / IT · Sem 1</p>
+          <h2>Class 12 → B.Tech Subject Bridge</h2>
+          <p class="muted">
+            Ready for Feature 2: here you will see how your Class 12 chapters connect to
+            1st-year B.Tech subjects and check off refresher topics.
+          </p>
+        </div>
+      </section>
+
+      <section
+        id="panel-timetable"
+        class="tab-panel"
+        role="tabpanel"
+        aria-labelledby="tab-timetable"
+        hidden
+      >
+        <div class="card placeholder-card">
+          <p class="eyebrow" id="timetable-track-label">CSE / IT · Sem 1</p>
+          <h2>Smart L/T/P Timetable</h2>
+          <p class="muted">
+            Ready for Feature 3: here you will see Today's Classes and your weekly
+            Lecture (L), Tutorial (T), and Lab (P) schedule.
+          </p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
