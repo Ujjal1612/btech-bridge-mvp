@@ -14,7 +14,7 @@
 
 ### Feature 1: App Shell, Branch/Semester Selector & Tab Navigation
 - [x] Create `index.html`, `styles.css`, and `app.js` with mobile-first layout.
-- [x] Add Branch (`CSE / IT`, `ECE / EEE`, `Mechanical / Civil`) and Semester (`Sem 1`, `Sem 2`) dropdowns.
+- [x] Add Branch (`CSE / IT`, `AI & ML`, `ECE / EEE`, `Mechanical / Civil`) and Semester (`Sem 1`, `Sem 2`) dropdowns.
 - [x] Add `Subject Bridge` and `Timetable` tab switching + persist selected track in `localStorage`.
 - [x] **Verify & Commit:** Test tab switching and mobile viewport in browser → `git commit`.
 

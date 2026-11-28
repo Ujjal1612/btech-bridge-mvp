@@ -3,6 +3,7 @@ const BRIDGE_STORAGE_KEY = "btechBridge.bridgeProgress.v1";
 
 const BRANCH_LABELS = {
   cse: "CSE / IT",
+  aiml: "AI & ML",
   ece: "ECE / EEE",
   mech: "Mechanical / Civil",
 };

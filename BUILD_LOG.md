@@ -30,3 +30,13 @@ Track every build session here: the prompt used, what worked, what broke, and ho
 - **What Worked:** Clean DOM rendering without raw HTML interpolation, instant progress updates, and persistence across reloads and branch/semester switches.
 - **What Broke / Blockers:** During 390px mobile browser verification, the credit/L-T-P badge (`4 Credits · 3L · 1T · 0P`) wrapped `0P` onto a second line inside the card header.
 - **Fix / Next Step:** Added `flex-wrap: wrap` on `.subject-header` and `white-space: nowrap` on `.subject-meta` so metadata stays intact; commit Feature 2 and proceed to **Feature 3 (Today's Classes & Weekly L/T/P Timetable)**.
+
+---
+
+## Session 4 — Added B.Tech AI & ML Branch
+- **Date:** 2026-11-28
+- **Goal:** Add `AI & ML` (B.Tech in Artificial Intelligence & Machine Learning) as a first-class branch in the dropdown and Subject Bridge.
+- **Prompt Summary:** User requested adding their own pursuing branch (`B.Tech in AI/ML`). Added `aiml` to `index.html`, `BRANCH_LABELS` in `app.js`, and curated `aiml-sem1` / `aiml-sem2` subjects (Linear Algebra & Calculus for AI, Python for AI & Data, Probability & Statistics, Optimization, Foundations of AI & Data Literacy, etc.) in `data.js`.
+- **What Worked:** Clean integration into existing branch/semester state and `localStorage` checklist persistence.
+- **What Broke / Blockers:** None.
+- **Fix / Next Step:** Verify `AI & ML` Sem 1 and Sem 2 in browser, commit, then build **Feature 3 (Timetable)**.

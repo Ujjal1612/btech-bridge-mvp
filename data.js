@@ -124,6 +124,130 @@ window.BTECH_BRIDGE_DATA = {
         ]
       }
     ],
+    "aiml-sem1": [
+      {
+        id: "ma101",
+        code: "MA101",
+        title: "Linear Algebra & Calculus for AI",
+        credits: 4,
+        ltp: "3L · 1T · 0P",
+        fromClass12: ["Matrices & Determinants", "Vectors & 3D Geometry", "Differentiation & Chain Rule"],
+        newInBtech: ["Vector Spaces & Basis", "Eigenvalues & SVD Intro", "Multivariable Gradients"],
+        tip: "Gradients and matrix multiplication are the math backbone of every neural network—practice dot products until automatic.",
+        checklist: [
+          { id: "aiml-sem1-ma101-1", label: "Practice 3x3 matrix multiplication and transpose rules" },
+          { id: "aiml-sem1-ma101-2", label: "Review vector dot product, angle, and projection" },
+          { id: "aiml-sem1-ma101-3", label: "Brush up chain rule for composite functions" }
+        ]
+      },
+      {
+        id: "ai101",
+        code: "AI101",
+        title: "Python Programming for AI & Data",
+        credits: 4,
+        ltp: "3L · 0T · 2P",
+        fromClass12: ["Flowcharts & Logic", "Loops & Functions Basics", "Lists & Dictionaries"],
+        newInBtech: ["NumPy Vectorized Arrays", "CSV/JSON Data Parsing", "Object-Oriented Python"],
+        tip: "Think in arrays instead of nested loops—vectorized NumPy operations make ML code cleaner and 50x faster.",
+        checklist: [
+          { id: "aiml-sem1-ai101-1", label: "Write functions using lists, tuples, and dictionaries" },
+          { id: "aiml-sem1-ai101-2", label: "Trace nested loops and recursion on small inputs" },
+          { id: "aiml-sem1-ai101-3", label: "Practice reading and slicing 2D lists (matrices)" }
+        ]
+      },
+      {
+        id: "ma103",
+        code: "MA103",
+        title: "Probability & Statistics Foundations",
+        credits: 3,
+        ltp: "2L · 1T · 0P",
+        fromClass12: ["Conditional Probability & Bayes", "Permutations & Combinations", "Mean & Standard Deviation"],
+        newInBtech: ["Random Variables & PDFs", "Gaussian & Binomial Models", "Expectation & Covariance"],
+        tip: "Bayes' theorem shows up everywhere in classifiers and predictions—always draw a probability tree first.",
+        checklist: [
+          { id: "aiml-sem1-ma103-1", label: "Solve 3 conditional probability problems using Bayes' theorem" },
+          { id: "aiml-sem1-ma103-2", label: "Compute mean, variance, and standard deviation by hand" },
+          { id: "aiml-sem1-ma103-3", label: "Review nCr combinations and binomial expansion" }
+        ]
+      },
+      {
+        id: "ph101",
+        code: "PH101",
+        title: "Engineering Physics & Computing Hardware",
+        credits: 4,
+        ltp: "3L · 1T · 2P",
+        fromClass12: ["Semiconductor Electronics", "Logic Gates & Boolean Algebra", "Wave Optics & Lasers"],
+        newInBtech: ["Quantum & Band Theory Basics", "Optical Sensors & Fiber Links", "Hardware Signal Interfacing"],
+        tip: "Connect semiconductor switching and sensor physics to how GPUs, cameras, and edge-AI devices actually collect data.",
+        checklist: [
+          { id: "aiml-sem1-ph101-1", label: "Review p-n junction diode and transistor switching" },
+          { id: "aiml-sem1-ph101-2", label: "Verify AND, OR, NOT, XOR truth tables" },
+          { id: "aiml-sem1-ph101-3", label: "Brush up photoelectric effect and photon energy" }
+        ]
+      }
+    ],
+    "aiml-sem2": [
+      {
+        id: "ma102",
+        code: "MA102",
+        title: "Optimization & Differential Calculus",
+        credits: 4,
+        ltp: "3L · 1T · 0P",
+        fromClass12: ["Maxima & Minima", "Definite Integrals", "Differential Equations"],
+        newInBtech: ["Partial Derivatives & Jacobians", "Gradient Descent Optimization", "Lagrange Multipliers"],
+        tip: "Training an ML model just means finding the minimum of a loss function—Class 12 maxima/minima is literally Step 1.",
+        checklist: [
+          { id: "aiml-sem2-ma102-1", label: "Find local maxima/minima using first and second derivatives" },
+          { id: "aiml-sem2-ma102-2", label: "Practice integration by substitution and parts" },
+          { id: "aiml-sem2-ma102-3", label: "Review tangent slope interpretation of derivatives" }
+        ]
+      },
+      {
+        id: "ai102",
+        code: "AI102",
+        title: "Data Structures & Algorithms",
+        credits: 4,
+        ltp: "3L · 0T · 2P",
+        fromClass12: ["Recursion Basics", "Linear & Binary Search", "Logarithms & Exponents"],
+        newInBtech: ["Trees, Graphs & BFS/DFS", "Hash Maps & Priority Heaps", "Time Complexity (Big-O)"],
+        tip: "Search trees and graph traversal (BFS/DFS) are the foundation of classic AI pathfinding and game agents.",
+        checklist: [
+          { id: "aiml-sem2-ai102-1", label: "Trace binary search steps on a sorted list" },
+          { id: "aiml-sem2-ai102-2", label: "Review stack (LIFO) vs queue (FIFO) behavior" },
+          { id: "aiml-sem2-ai102-3", label: "Brush up log base-2 growth vs n^2 growth" }
+        ]
+      },
+      {
+        id: "ai104",
+        code: "AI104",
+        title: "Foundations of AI & Data Literacy",
+        credits: 3,
+        ltp: "2L · 1T · 2P",
+        fromClass12: ["Straight Lines (y = mx + c)", "Scatter Plots & Correlation", "Matrix Dot Products"],
+        newInBtech: ["Supervised vs Unsupervised Learning", "Linear Regression & Loss Curves", "Train/Test Split & Overfitting"],
+        tip: "Linear regression is just Class 12 line fitting with error minimization—always plot your data before picking a model.",
+        checklist: [
+          { id: "aiml-sem2-ai104-1", label: "Plot a 5-point dataset and estimate best-fit line y = mx + c" },
+          { id: "aiml-sem2-ai104-2", label: "Review positive vs negative correlation intuition" },
+          { id: "aiml-sem2-ai104-3", label: "Compute squared error (y - y_hat)^2 for sample points" }
+        ]
+      },
+      {
+        id: "cs104",
+        code: "CS104",
+        title: "Digital Logic & Computer Architecture",
+        credits: 3,
+        ltp: "3L · 0T · 2P",
+        fromClass12: ["Binary & Hex Number Systems", "De Morgan's Laws", "Basic Logic Gates"],
+        newInBtech: ["Combinational & Sequential Circuits", "CPU vs GPU Parallelism", "Memory Hierarchy & Cache"],
+        tip: "Understanding why GPUs run thousands of parallel matrix ops will make deep learning frameworks click later.",
+        checklist: [
+          { id: "aiml-sem2-cs104-1", label: "Convert integers between decimal, binary, and hex" },
+          { id: "aiml-sem2-cs104-2", label: "Simplify 2 Boolean expressions using De Morgan's laws" },
+          { id: "aiml-sem2-cs104-3", label: "Review 2's complement signed binary numbers" }
+        ]
+      }
+    ],
     "ece-sem1": [
       {
         id: "ma101",

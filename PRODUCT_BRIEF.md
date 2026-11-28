@@ -4,7 +4,7 @@
 A mobile-friendly web app that helps Class 12 (HS) students transitioning into 1st-year B.Tech understand how their school subjects connect to engineering courses and manage their weekly Lecture/Tutorial/Lab timetable.
 
 ## 2. User Journey
-1. **Pick Track:** Student opens the app, chooses their B.Tech branch (`CSE / IT`, `ECE / EEE`, or `Mechanical / Civil`) and semester (`Sem 1` or `Sem 2`).
+1. **Pick Track:** Student opens the app, chooses their B.Tech branch (`CSE / IT`, `AI & ML`, `ECE / EEE`, or `Mechanical / Civil`) and semester (`Sem 1` or `Sem 2`).
 2. **Understand Subjects (Subject Bridge):** Student views their 1st-year B.Tech subjects, sees which Class 12 topics carry over, what is new in college, and checks off quick refresher topics before classes start.
 3. **Manage Timetable (Smart Timetable):** Student switches to Timetable, immediately sees **Today's Classes** (with Lecture `L`, Tutorial `T`, and Lab `P` badges plus room numbers), browses the weekly schedule, and adds/edits slots to match their real college timetable.
 
