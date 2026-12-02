@@ -13,10 +13,28 @@ const SEMESTER_LABELS = {
   sem2: "Sem 2",
 };
 
+const WEEK_DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const JS_DAY_TO_SHORT = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const TYPE_LABELS = {
+  L: "L · Lecture",
+  T: "T · Tutorial",
+  P: "P · Lab",
+};
+
+function getTodayShortDay() {
+  return JS_DAY_TO_SHORT[new Date().getDay()] || "Mon";
+}
+
+function getDefaultTimetableDay() {
+  const today = getTodayShortDay();
+  return WEEK_DAYS.includes(today) ? today : "Mon";
+}
+
 const DEFAULT_STATE = {
   branch: "cse",
   semester: "sem1",
   activeTab: "bridge",
+  selectedDay: getDefaultTimetableDay(),
 };
 
 function loadShellState() {
@@ -28,6 +46,10 @@ function loadShellState() {
       branch: BRANCH_LABELS[parsed.branch] ? parsed.branch : DEFAULT_STATE.branch,
       semester: SEMESTER_LABELS[parsed.semester] ? parsed.semester : DEFAULT_STATE.semester,
       activeTab: parsed.activeTab === "timetable" ? "timetable" : "bridge",
+      selectedDay:
+        parsed.selectedDay === "ALL" || WEEK_DAYS.includes(parsed.selectedDay)
+          ? parsed.selectedDay
+          : getDefaultTimetableDay(),
     };
   } catch {
     return { ...DEFAULT_STATE };
@@ -77,6 +99,11 @@ const bridgeProgressPercent = document.getElementById("bridge-progress-percent")
 const bridgeProgressBar = document.getElementById("bridge-progress-bar");
 const bridgeProgressFill = document.getElementById("bridge-progress-fill");
 const resetBridgeBtn = document.getElementById("reset-bridge-btn");
+const todayHeading = document.getElementById("today-heading");
+const todaySubtitle = document.getElementById("today-subtitle");
+const todayClassesList = document.getElementById("today-classes-list");
+const dayFilterPills = document.querySelectorAll("#day-filter-pills .day-pill");
+const weeklyTimetableList = document.getElementById("weekly-timetable-list");
 
 function getCurrentTrackKey() {
   return `${state.branch}-${state.semester}`;
@@ -220,6 +247,134 @@ function renderBridge() {
   });
 }
 
+function sortSlotsByTime(slots) {
+  return [...slots].sort((a, b) => a.startTime.localeCompare(b.startTime));
+}
+
+function getTrackTimetable() {
+  const trackKey = getCurrentTrackKey();
+  const data = window.BTECH_BRIDGE_DATA;
+  return data && data.timetableByTrack ? data.timetableByTrack[trackKey] || [] : [];
+}
+
+function createSlotRow(slot) {
+  const row = document.createElement("div");
+  row.className = "slot-row";
+
+  const main = document.createElement("div");
+  main.className = "slot-main";
+
+  const time = document.createElement("span");
+  time.className = "slot-time";
+  time.textContent = `${slot.startTime} – ${slot.endTime}`;
+
+  const badge = document.createElement("span");
+  badge.className = `type-badge type-${slot.type}`;
+  badge.textContent = TYPE_LABELS[slot.type] || slot.type;
+
+  const info = document.createElement("div");
+  info.className = "slot-info";
+
+  const subject = document.createElement("p");
+  subject.className = "slot-subject";
+  subject.textContent = slot.code ? `${slot.subject} (${slot.code})` : slot.subject;
+
+  const room = document.createElement("p");
+  room.className = "slot-room";
+  room.textContent = `Room: ${slot.room}`;
+
+  info.appendChild(subject);
+  info.appendChild(room);
+  main.appendChild(time);
+  main.appendChild(badge);
+  main.appendChild(info);
+  row.appendChild(main);
+
+  return row;
+}
+
+function renderTimetable() {
+  const allSlots = getTrackTimetable();
+  const todayShort = getTodayShortDay();
+  const todaySlots = sortSlotsByTime(allSlots.filter((slot) => slot.day === todayShort));
+
+  if (todayShort === "Sun") {
+    todayHeading.textContent = "TODAY (Sun) · No Classes";
+    todaySubtitle.textContent = "Weekend break! Preview your Mon–Sat schedule below.";
+  } else {
+    const classWord = todaySlots.length === 1 ? "Class" : "Classes";
+    todayHeading.textContent = `TODAY (${todayShort}) · ${todaySlots.length} ${classWord}`;
+    todaySubtitle.textContent = "Your Lecture, Tutorial, and Lab schedule for today.";
+  }
+
+  todayClassesList.replaceChildren();
+  if (todaySlots.length === 0) {
+    const empty = document.createElement("p");
+    empty.className = "empty-state";
+    empty.textContent =
+      todayShort === "Sun"
+        ? "No scheduled classes on Sunday."
+        : `No classes scheduled for ${todayShort} in this track.`;
+    todayClassesList.appendChild(empty);
+  } else {
+    todaySlots.forEach((slot) => {
+      todayClassesList.appendChild(createSlotRow(slot));
+    });
+  }
+
+  dayFilterPills.forEach((pill) => {
+    const isActive = pill.dataset.day === state.selectedDay;
+    pill.classList.toggle("is-active", isActive);
+    pill.setAttribute("aria-pressed", String(isActive));
+  });
+
+  weeklyTimetableList.replaceChildren();
+  const daysToShow = state.selectedDay === "ALL" ? WEEK_DAYS : [state.selectedDay];
+
+  daysToShow.forEach((dayName) => {
+    const daySlots = sortSlotsByTime(allSlots.filter((slot) => slot.day === dayName));
+    if (state.selectedDay === "ALL") {
+      const group = document.createElement("section");
+      group.className = "week-day-group";
+
+      const title = document.createElement("h4");
+      title.className = "week-day-title";
+      const daySpan = document.createElement("span");
+      daySpan.textContent = dayName === todayShort ? `${dayName} (Today)` : dayName;
+      const countSpan = document.createElement("span");
+      countSpan.className = "week-day-count";
+      countSpan.textContent = `${daySlots.length} ${daySlots.length === 1 ? "class" : "classes"}`;
+      title.appendChild(daySpan);
+      title.appendChild(countSpan);
+      group.appendChild(title);
+
+      if (daySlots.length === 0) {
+        const empty = document.createElement("p");
+        empty.className = "empty-state";
+        empty.textContent = "No classes scheduled.";
+        group.appendChild(empty);
+      } else {
+        const list = document.createElement("div");
+        list.className = "slot-list";
+        daySlots.forEach((slot) => list.appendChild(createSlotRow(slot)));
+        group.appendChild(list);
+      }
+
+      weeklyTimetableList.appendChild(group);
+    } else if (daySlots.length === 0) {
+      const empty = document.createElement("p");
+      empty.className = "empty-state";
+      empty.textContent = `No classes scheduled for ${dayName}.`;
+      weeklyTimetableList.appendChild(empty);
+    } else {
+      const list = document.createElement("div");
+      list.className = "slot-list";
+      daySlots.forEach((slot) => list.appendChild(createSlotRow(slot)));
+      weeklyTimetableList.appendChild(list);
+    }
+  });
+}
+
 function renderShell() {
   branchSelect.value = state.branch;
   semesterSelect.value = state.semester;
@@ -239,6 +394,7 @@ function renderShell() {
   });
 
   renderBridge();
+  renderTimetable();
 }
 
 branchSelect.addEventListener("change", (event) => {
@@ -258,6 +414,14 @@ tabButtons.forEach((btn) => {
     state.activeTab = btn.dataset.tab;
     saveShellState(state);
     renderShell();
+  });
+});
+
+dayFilterPills.forEach((pill) => {
+  pill.addEventListener("click", () => {
+    state.selectedDay = pill.dataset.day;
+    saveShellState(state);
+    renderTimetable();
   });
 });
 

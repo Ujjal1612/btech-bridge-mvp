@@ -25,10 +25,10 @@
 - [x] **Verify & Commit:** Check off topics, reload page to confirm persistence → `git commit`.
 
 ### Feature 3: Today's Classes & Weekly L/T/P Timetable
-- [ ] Populate `data.js` with realistic starter weekly schedules including `L` (Lecture), `T` (Tutorial), and `P` (Lab/Practical) blocks + room numbers.
-- [ ] Render a highlighted **Today's Classes** summary card at the top of the Timetable tab.
-- [ ] Add Day filter pills (`Mon`–`Sat` + `All Week`) with clean time-sorted class cards.
-- [ ] **Verify & Commit:** Switch days and branches to confirm schedules update cleanly → `git commit`.
+- [x] Populate `data.js` with realistic starter weekly schedules including `L` (Lecture), `T` (Tutorial), and `P` (Lab/Practical) blocks + room numbers.
+- [x] Render a highlighted **Today's Classes** summary card at the top of the Timetable tab.
+- [x] Add Day filter pills (`Mon`–`Sat` + `All Week`) with clean time-sorted class cards.
+- [x] **Verify & Commit:** Switch days and branches to confirm schedules update cleanly → `git commit`.
 
 ### Feature 4: Custom Timetable Editor & Reset
 - [ ] Build an accessible Add / Edit Class modal (`Day`, `Start/End Time`, `Subject`, `Type: L/T/P`, `Room`).

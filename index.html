@@ -115,13 +115,42 @@
         aria-labelledby="tab-timetable"
         hidden
       >
-        <div class="card placeholder-card">
-          <p class="eyebrow" id="timetable-track-label">CSE / IT · Sem 1</p>
-          <h2>Smart L/T/P Timetable</h2>
-          <p class="muted">
-            Ready for Feature 3: here you will see Today's Classes and your weekly
-            Lecture (L), Tutorial (T), and Lab (P) schedule.
-          </p>
+        <div class="card today-card">
+          <div class="today-head">
+            <div>
+              <p class="eyebrow" id="timetable-track-label">CSE / IT · Sem 1</p>
+              <h2 id="today-heading">Today's Classes</h2>
+              <p class="muted" id="today-subtitle">Your Lecture, Tutorial, and Lab schedule for today.</p>
+            </div>
+            <div class="ltp-legend" aria-label="Class type legend">
+              <span class="type-badge type-L">L · Lecture</span>
+              <span class="type-badge type-T">T · Tutorial</span>
+              <span class="type-badge type-P">P · Lab</span>
+            </div>
+          </div>
+
+          <div id="today-classes-list" class="slot-list" aria-live="polite"></div>
+        </div>
+
+        <div class="card weekly-card">
+          <div class="weekly-head">
+            <div>
+              <h3>Weekly Schedule</h3>
+              <p class="muted">Filter by day or view your complete Mon–Sat timetable.</p>
+            </div>
+          </div>
+
+          <div class="day-pills" id="day-filter-pills" role="tablist" aria-label="Filter timetable by day">
+            <button type="button" class="day-pill" data-day="Mon">Mon</button>
+            <button type="button" class="day-pill" data-day="Tue">Tue</button>
+            <button type="button" class="day-pill" data-day="Wed">Wed</button>
+            <button type="button" class="day-pill" data-day="Thu">Thu</button>
+            <button type="button" class="day-pill" data-day="Fri">Fri</button>
+            <button type="button" class="day-pill" data-day="Sat">Sat</button>
+            <button type="button" class="day-pill" data-day="ALL">All Week</button>
+          </div>
+
+          <div id="weekly-timetable-list" class="weekly-content" aria-live="polite"></div>
         </div>
       </section>
     </main>

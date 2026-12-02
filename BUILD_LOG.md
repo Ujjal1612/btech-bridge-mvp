@@ -40,3 +40,13 @@ Track every build session here: the prompt used, what worked, what broke, and ho
 - **What Worked:** Clean integration into existing branch/semester state and `localStorage` checklist persistence.
 - **What Broke / Blockers:** None.
 - **Fix / Next Step:** Verify `AI & ML` Sem 1 and Sem 2 in browser, commit, then build **Feature 3 (Timetable)**.
+
+---
+
+## Session 5 — Feature 3: Today's Classes & Weekly L/T/P Timetable
+- **Date:** 2026-12-02
+- **Goal:** Add Today's Classes summary and Weekly L/T/P Timetable view across all 8 branch/semester tracks.
+- **Prompt Summary:** Populated `timetableByTrack` in `data.js` with realistic Mon–Sat schedules (Lectures `L`, Tutorials `T`, Labs `P`, and room numbers) for all 4 branches × 2 semesters, plus Today's Classes card and Mon–Sat / All Week filter pills in `index.html`, `styles.css`, and `app.js`.
+- **What Worked:** Chronological slot sorting, color-coded L/T/P badges, automatic weekday detection for Today's Classes, `localStorage` persistence of selected day filter, and clean 390px mobile responsiveness with zero horizontal overflow.
+- **What Broke / Blockers:** None.
+- **Fix / Next Step:** Commit Feature 3 to Git, then build **Feature 4 (Add / Edit / Delete Class Slots + Reset)**.
