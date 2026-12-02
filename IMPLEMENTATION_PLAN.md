@@ -31,10 +31,10 @@
 - [x] **Verify & Commit:** Switch days and branches to confirm schedules update cleanly → `git commit`.
 
 ### Feature 4: Custom Timetable Editor & Reset
-- [ ] Build an accessible Add / Edit Class modal (`Day`, `Start/End Time`, `Subject`, `Type: L/T/P`, `Room`).
-- [ ] Support deleting individual slots and resetting back to the sample timetable with confirmation.
-- [ ] Persist all custom timetable changes in `localStorage`.
-- [ ] **Verify & Commit:** Add, edit, delete, reload, and reset in browser → `git commit`.
+- [x] Build an accessible Add / Edit Class modal (`Day`, `Start/End Time`, `Subject`, `Type: L/T/P`, `Room`).
+- [x] Support deleting individual slots and resetting back to the sample timetable with confirmation.
+- [x] Persist all custom timetable changes in `localStorage`.
+- [x] **Verify & Commit:** Add, edit, delete, reload, and reset in browser → `git commit`.
 
 ### Final Polish, Hallway Test & Deploy
 - [ ] Explain every file (`index.html`, `styles.css`, `data.js`, `app.js`) in plain language for review readiness.

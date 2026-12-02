@@ -1,5 +1,6 @@
 const SHELL_STORAGE_KEY = "btechBridge.shell.v1";
 const BRIDGE_STORAGE_KEY = "btechBridge.bridgeProgress.v1";
+const TIMETABLE_STORAGE_KEY = "btechBridge.customTimetables.v1";
 
 const BRANCH_LABELS = {
   cse: "CSE / IT",
@@ -83,8 +84,29 @@ function saveBridgeProgress(progressMap) {
   }
 }
 
+function loadCustomTimetables() {
+  try {
+    const raw = localStorage.getItem(TIMETABLE_STORAGE_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === "object" ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+function saveCustomTimetables(timetablesMap) {
+  try {
+    localStorage.setItem(TIMETABLE_STORAGE_KEY, JSON.stringify(timetablesMap));
+  } catch {
+    // Ignore storage quota or private-mode errors so UI stays interactive.
+  }
+}
+
 const state = loadShellState();
 let bridgeProgress = loadBridgeProgress();
+let customTimetables = loadCustomTimetables();
+let editingSlotId = null;
 
 const branchSelect = document.getElementById("branch-select");
 const semesterSelect = document.getElementById("semester-select");
@@ -104,6 +126,21 @@ const todaySubtitle = document.getElementById("today-subtitle");
 const todayClassesList = document.getElementById("today-classes-list");
 const dayFilterPills = document.querySelectorAll("#day-filter-pills .day-pill");
 const weeklyTimetableList = document.getElementById("weekly-timetable-list");
+const addSlotBtn = document.getElementById("add-slot-btn");
+const resetTimetableBtn = document.getElementById("reset-timetable-btn");
+const slotModalBackdrop = document.getElementById("slot-modal-backdrop");
+const slotModalTitle = document.getElementById("slot-modal-title");
+const slotForm = document.getElementById("slot-form");
+const slotDayInput = document.getElementById("slot-day");
+const slotTypeInput = document.getElementById("slot-type");
+const slotStartInput = document.getElementById("slot-start");
+const slotEndInput = document.getElementById("slot-end");
+const slotSubjectInput = document.getElementById("slot-subject");
+const slotCodeInput = document.getElementById("slot-code");
+const slotRoomInput = document.getElementById("slot-room");
+const slotFormError = document.getElementById("slot-form-error");
+const closeModalBtn = document.getElementById("close-modal-btn");
+const cancelModalBtn = document.getElementById("cancel-modal-btn");
 
 function getCurrentTrackKey() {
   return `${state.branch}-${state.semester}`;
@@ -251,13 +288,27 @@ function sortSlotsByTime(slots) {
   return [...slots].sort((a, b) => a.startTime.localeCompare(b.startTime));
 }
 
-function getTrackTimetable() {
-  const trackKey = getCurrentTrackKey();
+function getDefaultTrackTimetable(trackKey) {
   const data = window.BTECH_BRIDGE_DATA;
   return data && data.timetableByTrack ? data.timetableByTrack[trackKey] || [] : [];
 }
 
-function createSlotRow(slot) {
+function getTrackTimetable() {
+  const trackKey = getCurrentTrackKey();
+  if (Array.isArray(customTimetables[trackKey])) {
+    return customTimetables[trackKey];
+  }
+  return getDefaultTrackTimetable(trackKey);
+}
+
+function ensureEditableTrackSlots(trackKey) {
+  if (!Array.isArray(customTimetables[trackKey])) {
+    customTimetables[trackKey] = getDefaultTrackTimetable(trackKey).map((slot) => ({ ...slot }));
+  }
+  return customTimetables[trackKey];
+}
+
+function createSlotRow(slot, showActions = false) {
   const row = document.createElement("div");
   row.className = "slot-row";
 
@@ -290,13 +341,39 @@ function createSlotRow(slot) {
   main.appendChild(info);
   row.appendChild(main);
 
+  if (showActions) {
+    const actions = document.createElement("div");
+    actions.className = "slot-actions";
+
+    const editBtn = document.createElement("button");
+    editBtn.type = "button";
+    editBtn.className = "btn-action";
+    editBtn.dataset.action = "edit";
+    editBtn.dataset.slotId = slot.id;
+    editBtn.textContent = "Edit";
+
+    const deleteBtn = document.createElement("button");
+    deleteBtn.type = "button";
+    deleteBtn.className = "btn-action btn-action-danger";
+    deleteBtn.dataset.action = "delete";
+    deleteBtn.dataset.slotId = slot.id;
+    deleteBtn.textContent = "Delete";
+
+    actions.appendChild(editBtn);
+    actions.appendChild(deleteBtn);
+    row.appendChild(actions);
+  }
+
   return row;
 }
 
 function renderTimetable() {
+  const trackKey = getCurrentTrackKey();
   const allSlots = getTrackTimetable();
   const todayShort = getTodayShortDay();
   const todaySlots = sortSlotsByTime(allSlots.filter((slot) => slot.day === todayShort));
+
+  resetTimetableBtn.hidden = !Array.isArray(customTimetables[trackKey]);
 
   if (todayShort === "Sun") {
     todayHeading.textContent = "TODAY (Sun) · No Classes";
@@ -356,7 +433,7 @@ function renderTimetable() {
       } else {
         const list = document.createElement("div");
         list.className = "slot-list";
-        daySlots.forEach((slot) => list.appendChild(createSlotRow(slot)));
+        daySlots.forEach((slot) => list.appendChild(createSlotRow(slot, true)));
         group.appendChild(list);
       }
 
@@ -369,7 +446,7 @@ function renderTimetable() {
     } else {
       const list = document.createElement("div");
       list.className = "slot-list";
-      daySlots.forEach((slot) => list.appendChild(createSlotRow(slot)));
+      daySlots.forEach((slot) => list.appendChild(createSlotRow(slot, true)));
       weeklyTimetableList.appendChild(list);
     }
   });
@@ -463,6 +540,174 @@ resetBridgeBtn.addEventListener("click", () => {
 
   saveBridgeProgress(bridgeProgress);
   renderBridge();
+});
+
+function showSlotFormError(message) {
+  slotFormError.textContent = message;
+  slotFormError.hidden = false;
+}
+
+function clearSlotFormError() {
+  slotFormError.textContent = "";
+  slotFormError.hidden = true;
+}
+
+function openSlotModal(slot = null) {
+  clearSlotFormError();
+  if (slot) {
+    editingSlotId = slot.id;
+    slotModalTitle.textContent = "Edit Class Slot";
+    slotDayInput.value = slot.day;
+    slotTypeInput.value = slot.type;
+    slotStartInput.value = slot.startTime;
+    slotEndInput.value = slot.endTime;
+    slotSubjectInput.value = slot.subject;
+    slotCodeInput.value = slot.code || "";
+    slotRoomInput.value = slot.room;
+  } else {
+    editingSlotId = null;
+    slotModalTitle.textContent = "Add Class Slot";
+    slotDayInput.value = state.selectedDay !== "ALL" ? state.selectedDay : getDefaultTimetableDay();
+    slotTypeInput.value = "L";
+    slotStartInput.value = "09:00";
+    slotEndInput.value = "10:00";
+    slotSubjectInput.value = "";
+    slotCodeInput.value = "";
+    slotRoomInput.value = "";
+  }
+  slotModalBackdrop.hidden = false;
+  slotSubjectInput.focus();
+}
+
+function closeSlotModal() {
+  slotModalBackdrop.hidden = true;
+  editingSlotId = null;
+  clearSlotFormError();
+}
+
+addSlotBtn.addEventListener("click", () => {
+  openSlotModal(null);
+});
+
+closeModalBtn.addEventListener("click", closeSlotModal);
+cancelModalBtn.addEventListener("click", closeSlotModal);
+
+slotModalBackdrop.addEventListener("click", (event) => {
+  if (event.target === slotModalBackdrop) {
+    closeSlotModal();
+  }
+});
+
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && !slotModalBackdrop.hidden) {
+    closeSlotModal();
+  }
+});
+
+slotForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  clearSlotFormError();
+
+  const day = slotDayInput.value;
+  const type = slotTypeInput.value;
+  const startTime = slotStartInput.value;
+  const endTime = slotEndInput.value;
+  const subject = slotSubjectInput.value.trim();
+  const code = slotCodeInput.value.trim().toUpperCase();
+  const room = slotRoomInput.value.trim();
+
+  if (!subject) {
+    showSlotFormError("Please enter a subject name.");
+    slotSubjectInput.focus();
+    return;
+  }
+  if (!startTime || !endTime || endTime <= startTime) {
+    showSlotFormError("End time must be later than start time.");
+    slotEndInput.focus();
+    return;
+  }
+  if (!room) {
+    showSlotFormError("Please enter a room or lab name.");
+    slotRoomInput.focus();
+    return;
+  }
+
+  const trackKey = getCurrentTrackKey();
+  const trackSlots = ensureEditableTrackSlots(trackKey);
+
+  if (editingSlotId) {
+    const idx = trackSlots.findIndex((item) => item.id === editingSlotId);
+    if (idx !== -1) {
+      trackSlots[idx] = {
+        ...trackSlots[idx],
+        day,
+        type,
+        startTime,
+        endTime,
+        subject,
+        code,
+        room,
+      };
+    }
+  } else {
+    trackSlots.push({
+      id: `custom-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      day,
+      type,
+      startTime,
+      endTime,
+      subject,
+      code,
+      room,
+    });
+  }
+
+  saveCustomTimetables(customTimetables);
+  if (state.selectedDay !== "ALL" && state.selectedDay !== day) {
+    state.selectedDay = day;
+    saveShellState(state);
+  }
+  closeSlotModal();
+  renderTimetable();
+});
+
+weeklyTimetableList.addEventListener("click", (event) => {
+  const target = event.target;
+  if (!(target instanceof HTMLButtonElement)) return;
+
+  const action = target.dataset.action;
+  const slotId = target.dataset.slotId;
+  if (!action || !slotId) return;
+
+  const trackKey = getCurrentTrackKey();
+  const currentSlots = getTrackTimetable();
+
+  if (action === "edit") {
+    const slot = currentSlots.find((item) => item.id === slotId);
+    if (slot) {
+      openSlotModal(slot);
+    }
+    return;
+  }
+
+  if (action === "delete") {
+    const editableSlots = ensureEditableTrackSlots(trackKey);
+    customTimetables[trackKey] = editableSlots.filter((item) => item.id !== slotId);
+    saveCustomTimetables(customTimetables);
+    renderTimetable();
+  }
+});
+
+resetTimetableBtn.addEventListener("click", () => {
+  const trackKey = getCurrentTrackKey();
+  if (!Array.isArray(customTimetables[trackKey])) return;
+
+  const confirmed = window.confirm("Reset this track's timetable back to the default sample schedule?");
+  if (!confirmed) return;
+
+  delete customTimetables[trackKey];
+  saveCustomTimetables(customTimetables);
+  renderTimetable();
 });
 
 renderShell();

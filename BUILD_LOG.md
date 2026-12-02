@@ -50,3 +50,13 @@ Track every build session here: the prompt used, what worked, what broke, and ho
 - **What Worked:** Chronological slot sorting, color-coded L/T/P badges, automatic weekday detection for Today's Classes, `localStorage` persistence of selected day filter, and clean 390px mobile responsiveness with zero horizontal overflow.
 - **What Broke / Blockers:** None.
 - **Fix / Next Step:** Commit Feature 3 to Git, then build **Feature 4 (Add / Edit / Delete Class Slots + Reset)**.
+
+---
+
+## Session 6 — Feature 4: Custom Timetable Editor & Reset
+- **Date:** 2026-12-02
+- **Goal:** Enable incoming students to add, edit, delete, and reset timetable slots with persistent `localStorage` overrides.
+- **Prompt Summary:** Built an accessible Add/Edit Class modal (`index.html`, `styles.css`, `app.js`) with time/field validation, per-slot Edit/Delete actions in Weekly Schedule, `window.confirm`-protected `Reset Default`, and `btechBridge.customTimetables.v1` persistence.
+- **What Worked:** Validation error handling, live sync across Today's Classes and Weekly Schedule, reload persistence, and confirmation-gated reset all worked on first run.
+- **What Broke / Blockers:** On 390px mobile screens, placing time, type badge, and long subject titles on one flex row squeezed `.slot-info` to ~57px width.
+- **Fix / Next Step:** Wrapped `.slot-main` and gave `.slot-info` full width (`flex: 1 0 100%`) below `600px` so mobile class cards stack time/badge cleanly above subject/room; ready to deploy and prepare final submission PDF.

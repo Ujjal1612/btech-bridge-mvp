@@ -136,7 +136,15 @@
           <div class="weekly-head">
             <div>
               <h3>Weekly Schedule</h3>
-              <p class="muted">Filter by day or view your complete Mon–Sat timetable.</p>
+              <p class="muted">Filter by day, add your own slots, or edit rooms and timings.</p>
+            </div>
+            <div class="weekly-actions">
+              <button type="button" id="add-slot-btn" class="btn-primary">
+                + Add Class
+              </button>
+              <button type="button" id="reset-timetable-btn" class="btn-subtle" hidden>
+                Reset Default
+              </button>
             </div>
           </div>
 
@@ -154,6 +162,108 @@
         </div>
       </section>
     </main>
+  </div>
+
+  <div
+    id="slot-modal-backdrop"
+    class="modal-backdrop"
+    hidden
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="slot-modal-title"
+  >
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="slot-modal-title">Add Class Slot</h2>
+        <button
+          type="button"
+          id="close-modal-btn"
+          class="btn-icon"
+          aria-label="Close modal"
+        >
+          ✕
+        </button>
+      </div>
+
+      <form id="slot-form" class="slot-form" novalidate>
+        <div class="form-grid">
+          <label class="form-field">
+            <span>Day</span>
+            <select id="slot-day" name="day" required>
+              <option value="Mon">Monday</option>
+              <option value="Tue">Tuesday</option>
+              <option value="Wed">Wednesday</option>
+              <option value="Thu">Thursday</option>
+              <option value="Fri">Friday</option>
+              <option value="Sat">Saturday</option>
+            </select>
+          </label>
+
+          <label class="form-field">
+            <span>Class Type</span>
+            <select id="slot-type" name="type" required>
+              <option value="L">L · Lecture</option>
+              <option value="T">T · Tutorial</option>
+              <option value="P">P · Lab / Practical</option>
+            </select>
+          </label>
+
+          <label class="form-field">
+            <span>Start Time</span>
+            <input type="time" id="slot-start" name="startTime" required />
+          </label>
+
+          <label class="form-field">
+            <span>End Time</span>
+            <input type="time" id="slot-end" name="endTime" required />
+          </label>
+        </div>
+
+        <label class="form-field">
+          <span>Subject Name</span>
+          <input
+            type="text"
+            id="slot-subject"
+            name="subject"
+            placeholder="e.g. Linear Algebra & Calculus"
+            maxlength="80"
+            required
+          />
+        </label>
+
+        <div class="form-grid">
+          <label class="form-field">
+            <span>Course Code (optional)</span>
+            <input
+              type="text"
+              id="slot-code"
+              name="code"
+              placeholder="e.g. MA101"
+              maxlength="16"
+            />
+          </label>
+
+          <label class="form-field">
+            <span>Room / Lab</span>
+            <input
+              type="text"
+              id="slot-room"
+              name="room"
+              placeholder="e.g. LH-204"
+              maxlength="40"
+              required
+            />
+          </label>
+        </div>
+
+        <p id="slot-form-error" class="form-error" hidden role="alert"></p>
+
+        <div class="modal-actions">
+          <button type="button" id="cancel-modal-btn" class="btn-subtle">Cancel</button>
+          <button type="submit" id="save-slot-btn" class="btn-primary">Save Class</button>
+        </div>
+      </form>
+    </div>
   </div>
 
   <script src="data.js"></script>
